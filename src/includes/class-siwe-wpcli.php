@@ -190,7 +190,7 @@ class WPCLI {
 
 		// Quit if no arguments are provided.
 		if ( empty( $assoc_args ) ) {
-			WP_CLI::warning( "Empty input" );
+			\WP_CLI::warning( "Empty input" );
 			return;
 		}
 
@@ -200,20 +200,20 @@ class WPCLI {
 
 		foreach ( $sanitized_args as $key => $value ) {
 			if ( ! array_key_exists( $key,  $args_map) ) {
-				WP_CLI::error( 'Invalid setting: ' . $key );
+				\WP_CLI::error( 'Invalid setting: ' . $key );
 			}
 
 			$arg_opts = $args_map[ $key ];
 			$allow_empty = Main::value ($arg_opts, 'allow_empty', true);
 
 			if ( empty ($value) &&  $allow_empty === false ) {
-				WP_CLI::error( "Empty value not allowed for: $key" );
+				\WP_CLI::error( "Empty value not allowed for: $key" );
 			}
 
 			$allowed_values = Main::value ($arg_opts, 'allowed_values', null);
 			if ($allowed_values !== null) {
 				if ( ! in_array( $value, $allowed_values ) ) {
-					WP_CLI::error( "$key value should be among: " . implode( ', ', $allowed_values ) );
+					\WP_CLI::error( "$key value should be among: " . implode( ', ', $allowed_values ) );
 				}
 			}
 
@@ -227,7 +227,7 @@ class WPCLI {
 			if ($sanitizer !== null) {
 				$new_value = call_user_func ($sanitizer, $value);
 				if ($new_value !== $value) {
-					WP_CLI::error( "Invalid value for $key, input value: $value does not match sanitized value: $new_value");
+					\WP_CLI::error( "Invalid value for $key, input value: $value does not match sanitized value: $new_value");
 				}
 				$value = $new_value;
 			}
@@ -235,16 +235,16 @@ class WPCLI {
 			$result = update_option( 'siwe_' . $key, $value );
 
 			if ( ! $result ) {
-				WP_CLI::warning( "Skipping $key - Setting already matches" );
+				\WP_CLI::warning( "Skipping $key - Setting already matches" );
 			} else {
-				WP_CLI::success( "Updated $key");
+				\WP_CLI::success( "Updated $key");
 			}
 		}
 
 	}
 
 	public function __construct() {
-		WP_CLI::add_command( 'siwe', $this );
+		\WP_CLI::add_command( 'siwe', $this );
 	}
 
 
