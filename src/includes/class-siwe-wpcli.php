@@ -160,6 +160,9 @@ class WPCLI {
 	 * [--custom_redir_url=<url>]
 	 * : You can set custom redirect back url
 	 *
+	 * [--forbid_manual_logins_for=<url>]
+	 * : Which roles should be forbidden from manual login
+	 *
 	 * [--apple_forbid_hiden_email=<1|0>]
 	 * : Forbid users to choose "Hide my email" feature during Apple sign in.
 	 *

@@ -6,7 +6,7 @@
  * Plugin Name:       Sign In With Socials (Google, Apple, Microsoft)
  * Plugin URI:        https://www.github.com/puvox/sign-in-with-essentials
  * Description:       Adds a "Sign in with" Google/Apple/Microsoft functionality to your WordPress site. View <a href="https://wordpress.org/plugins/sign-in-with-essentials">Readme</a>.
- * Version:           1.4.2
+ * Version:           1.4.3
  * Author:            Puvox Software
  * Author URI:        https://puvox.software
  * License:           GPL-2.0+
