@@ -114,8 +114,15 @@ class Admin {
 					echo sprintf(
 						'<input type="checkbox" name="%1$s" id="%1$s" value="1" %2$s />',
 						'siwe_enable_' . $provider,
-						checked( get_option( 'siwe_enable_' . $provider ), true, false )
+						checked( get_option( 'siwe_enable_' . $provider, true ), true, false )
 					);
+
+					if ($provider === 'apple') {
+						echo sprintf(
+							'<p><b style="color:red">%s</p></b>',
+							wp_kses_data( __( 'Note, <i>Apple Sign In</i> might not work on http or localhost domains (see workaround under <a href="https://wordpress.org/plugins/sign-in-with-essentials/#faq" target="_blank">FAQ</a>)' ) ),
+						);
+					}
 				}
 			];
 			// same for client id
@@ -315,12 +322,16 @@ class Admin {
 				'siwe_custom_redir_url',
 				esc_attr__( 'Custom redirect-back url', 'sign-in-with-essentials' ),
 				function () {
+					echo '<a id="custom-redirect-back-url" name="custom-redirect-back-url"></a>';
 					echo '<input name="siwe_custom_redir_url" id="siwe_custom_redir_url" type="text" size="50" value="' . esc_attr( $this->parent->siwe_redirect_back_url() ). '" placeholder="/'. SIWE_DEFAULT_REDIRECT_PATH . '" />';
 					echo sprintf(
 						'<p>%s</p>',
-						wp_kses_data( __( 'Custom redirect-back url used in Provider\'s "Redirect Back Urls" settings page (you can use relative path or even full domain links, like <code>https://example.com/whatever</code>)', 'sign-in-with-essentials' ) ),
+						wp_kses_data( __( 'Used for "Redirect Back" Url (you can input relative path from current website or even full domain links, e.g. <code>https://example.com/whatever</code>)', 'sign-in-with-essentials' ) ),
 					);
-					_e('<b style="color:red">[Note for Apple Sign-in]</b>: Apple redirection will not work on http or localhost domains (see workaround under <a href="https://wordpress.org/plugins/sign-in-with-essentials/#faq" target="_blank">FAQ</a>)');
+					echo sprintf(
+						'<p><b>%s</b></p>',
+						__('Currently, per your settings, the generated full you should paste into External Developer Console page:', 'sign-in-with-essentials') . '<input type="text" disabled style="width:500px" value="'. esc_attr( $this->parent->siwe_redirect_back_url_with_domain() ) . '" />'
+					);
 				},
 				[ 'input_validation' ]
 			]
@@ -445,7 +456,7 @@ class Admin {
 				</div><!-- .postbox -->
 			</div><!-- .metabox-holder -->
 		</div>
-
+		<br/><br/>
 		<?php
 	}
 
@@ -462,7 +473,7 @@ class Admin {
 			esc_attr__( 'To get credentials for below services, read', 'sign-in-with-essentials' ),
 			'https://wordpress.org/plugins/sign-in-with-essentials/#faq-header',
 			esc_attr__( 'FAQ', 'sign-in-with-essentials' ),
-			__( ' and use <code>https://YOURDOMAIN.TLD/_AUTH_RESPONSE_SIWE_</code> as a redirect-back url.', 'sign-in-with-essentials' ),
+			__( ' and use redirect-back url shown <a href="#custom-redirect-back-url">in the bottom of this page</a>.', 'sign-in-with-essentials' ),
 		);
 	}
 

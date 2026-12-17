@@ -30,7 +30,7 @@ class Publics {
 		$this->parent->add_action( 'login_enqueue_scripts', $this, 'enqueue_scripts' );
 
 		$this->parent->add_action( 'login_footer', null, function () {
-			if ( get_option( 'siwe_show_on_login' ) ) {
+			if ( get_option( 'siwe_show_on_login', true ) ) {
 				echo wp_kses_post( $this->get_signin_buttons());
 			}
 		});
@@ -52,7 +52,7 @@ class Publics {
 	 */
 	public function get_signin_buttons($use_admin_url = true) {
 		$enabled = array_filter( SIWE_SUPPORTED_PROVIDERS, function( $vendor ) {
-			return get_option( 'siwe_enable_' . $vendor );
+			return get_option( 'siwe_enable_' . $vendor, true );
 		});
 		if (empty($enabled)) {
 			return '';

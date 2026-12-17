@@ -94,7 +94,7 @@ class Handlers {
 		if (!in_array($provider_name, SIWE_SUPPORTED_PROVIDERS)) {
 			exit ( __( 'Invalid SIWE provider', 'sign-in-with-essentials' ) );
 		}
-		if (! get_option( 'siwe_enable_'.$provider_name )) {
+		if (! get_option( 'siwe_enable_'.$provider_name, true )) {
 			wp_die( __( 'login is disabled for this provider', 'sign-in-with-essentials' ) );
 		}
 		$classname = 'module_'.$provider_name;
@@ -105,6 +105,16 @@ class Handlers {
 
 	public function get_redirect_back_uri($provider) {
 		return apply_filters ('siwe_redirect_back_uri', Main::siwe_redirect_back_url_with_domain(), $provider);
+	}
+
+	public static function get_install_subdir_from_home () {
+		$siteurl = get_site_url('siteurl');
+		$relpath = str_replace( ['http://', 'https://'], '', $siteurl );
+		$relpath = str_replace( $_SERVER['HTTP_HOST'], '', $relpath );
+		if ($relpath === '/') {
+			$relpath = '';
+		}
+		return $relpath;
 	}
 
 	/**
@@ -128,11 +138,12 @@ class Handlers {
 
 		$redir_url = $this->parent->siwe_redirect_back_url();
 		$is_query = str_contains ($redir_url, '?' );
+		$start_path = str_replace ( $this->get_install_subdir_from_home(), '', $_SERVER['REQUEST_URI'] );
 
 		if (
 			(   $is_query && array_key_exists(str_replace('?', '', $redir_url), $_GET) )
 				||
-			( ! $is_query && str_starts_with(sanitize_url($_SERVER['REQUEST_URI']), $redir_url ) )
+			( ! $is_query && str_starts_with(sanitize_url($start_path), $redir_url ) )
 		)
 		{
 			$res = $this->authenticate_user_callback( $code_final, $state_final, $error_final );
@@ -149,24 +160,24 @@ class Handlers {
 		$state = sanitize_text_field($state);
 		$error = sanitize_text_field($error);
 		if ( !empty( $error ) ) {
-			return $this->redir_back_err( __('Could not validate user', 'sign-in-with-essentials') . ' : '.  urlencode($error));
+			return $this->redir_back_err(  __('Could not validate user', 'sign-in-with-essentials') . ' : '.  urlencode($error) . ' [ER_5504]' );
 		}
 		if (empty($code) || empty($state)) {
-			return $this->redir_back_err( __('No state or code provided', 'sign-in-with-essentials') );
+			return $this->redir_back_err(  __('No state or code provided', 'sign-in-with-essentials') . ' [ER_5505]' );
 		}
 
 		// Decode passed back state.
 		$decoded_state = json_decode( base64_decode( $state ) );
 		$provider = sanitize_key(esc_attr(Main::value ($decoded_state, 'siwe_provider', '')));
-		if (! get_option( 'siwe_enable_'.$provider )) {
-			return $this->redir_back_err( __('login is disabled for this provider: ', 'sign-in-with-essentials'). $provider  );
+		if (! get_option( 'siwe_enable_'.$provider, true )) {
+			return $this->redir_back_err( __('login is disabled for this provider: ', 'sign-in-with-essentials'). $provider . ' [ER_5506]' );
 		}
 		$module = 'module_'.$provider;
 		$remote_user_data = $this->$module->set_and_retrieve_user_by_code( $code );
 
 		if (!$remote_user_data) {
 			// Something went wrong, redirect to the login page.
-			return $this->redir_back_err( __('Could not validate user, no provider userdata', 'sign-in-with-essentials') );
+			return $this->redir_back_err( __('Could not validate user, no provider userdata', 'sign-in-with-essentials').' [ER_5507]' );
 		}
 
 		$email = $remote_user_data['email'];
@@ -181,7 +192,7 @@ class Handlers {
 		if ($provider === 'apple') {
 			if (get_option( 'siwe_apple_forbid_hiden_email' )) {
 				if ($remote_user_data['raw']['isPrivateEmail']) {
-					return $this->redir_back_err( __('Hidden emails are not allowed by website administrator. You can visit https://account.apple.com/account/manage > "Sign in with apple" and Remove(stop using) this service, and then re-try to login again', 'sign-in-with-essentials') );
+					return $this->redir_back_err( __('Hidden emails are not allowed by website administrator. You can visit https://account.apple.com/account/manage > "Sign in with apple" and Remove(stop using) this service, and then re-try to login again', 'sign-in-with-essentials').' [ER_5508]' );
 				}
 			}
 		}
